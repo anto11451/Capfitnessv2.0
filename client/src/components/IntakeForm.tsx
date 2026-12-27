@@ -258,6 +258,17 @@ export default function IntakeForm() {
             </span>
           </div>
 
+          <div className="rounded-xl border border-primary/30 bg-card/70 p-4 sm:p-5 space-y-3">
+            <p className="font-semibold text-foreground">Start with a free fitness assessment — no account needed.</p>
+            <p className="text-sm text-muted-foreground">Answer a few questions about your routine, health, goals and food preferences. I’ll personally review your answers and recommend the coaching option that best fits you.</p>
+            <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
+              <span>✓ No sign-up or password</span>
+              <span>✓ No payment now</span>
+              <span>✓ Your details stay private</span>
+            </div>
+            <p className="text-xs text-primary">About 5–7 minutes · You’ll hear back within 24–48 hours.</p>
+          </div>
+
           <div className="relative">
             <Progress value={progressValue} className="h-2 bg-muted/50" data-testid="progress-intake" />
             <div
@@ -278,7 +289,15 @@ export default function IntakeForm() {
             <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent pointer-events-none" />
 
             <CardHeader className="relative space-y-1 pb-6">
-              <CardTitle className="text-xl md:text-2xl font-display">{stepTitles[currentStep - 1]}</CardTitle>
+              <CardTitle className="text-xl md:text-2xl font-display">{currentStep === 6 ? "Check your answers" : stepTitles[currentStep - 1]}</CardTitle>
+              <p className="text-sm text-muted-foreground">
+                {currentStep === 1 && "First, tell me how to contact you with your personal recommendations. This is not account registration."}
+                {currentStep === 2 && "A quick snapshot of your current routine helps me suggest something realistic for your lifestyle."}
+                {currentStep === 3 && "This helps me understand any health considerations and keep your recommendations appropriate. Write “None” if nothing applies."}
+                {currentStep === 4 && "Tell me what you want to achieve and how you prefer to train. There are no wrong answers."}
+                {currentStep === 5 && "Share your food preferences so any nutrition guidance can work with your real life."}
+                {currentStep === 6 && "Review your details, then send your assessment. I’ll review it and contact you with the next best step."}
+              </p>
             </CardHeader>
 
             <CardContent className="relative space-y-6">
@@ -305,7 +324,7 @@ export default function IntakeForm() {
                     className="w-full sm:flex-1 neon-glow bg-primary hover:bg-primary/90"
                     data-testid="button-next"
                   >
-                    Next
+                    Save & Continue
                     <ChevronRight className="w-4 h-4 ml-2" />
                   </Button>
                 ) : (
@@ -322,7 +341,7 @@ export default function IntakeForm() {
                         transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                       />
                     ) : (
-                      "Submit Intake"
+                      "Send my assessment"
                     )}
                   </Button>
                 )}
