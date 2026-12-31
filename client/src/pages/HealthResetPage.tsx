@@ -1,11 +1,11 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Layout from "@/components/layout/Layout";
 import { useAuth } from "@/App";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
-import { Flame, Droplets, Sun, Moon, Footprints, Salad, Dumbbell, Sparkles, CalendarDays, Trophy, RotateCcw } from "lucide-react";
+import { Flame, Droplets, Sun, Moon, Footprints, Salad, Dumbbell, Sparkles, CalendarDays, Trophy } from "lucide-react";
 import { format, addDays, differenceInCalendarDays, startOfDay, parseISO } from "date-fns";
 
 type Item = { id: string; title: string; detail: string; icon: React.ElementType };
@@ -60,7 +60,7 @@ export default function HealthResetPage() {
   const start = startDate ? startOfDay(parseISO(startDate)) : null;
   const todayIndex = start ? differenceInCalendarDays(startOfDay(new Date()), start) : 0;
   const expired = !!start && todayIndex >= 8;
-  const activeDay = Math.min(7, Math.max(0, selectedDay));
+  const activeDay = Math.min(6, Math.max(0, selectedDay));
   const dateKey = start ? format(addDays(start, activeDay), "yyyy-MM-dd") : "";
   const done = logs[dateKey] || [];
   const completed = done.length;
@@ -68,7 +68,7 @@ export default function HealthResetPage() {
   const totalPossible = 7 * 7;
   const overall = Math.round((totalChecks / totalPossible) * 100);
   const currentDay = start ? Math.min(7, Math.max(1, todayIndex + 1)) : 1;
-  const isFuture = !!start && activeDay > Math.min(todayIndex, 7);
+  const isFuture = !!start && activeDay > Math.min(todayIndex, 6);
   const toggle = (id: string) => {
     if (!dateKey || expired || isFuture) return;
     setLogs(prev => {
@@ -106,7 +106,7 @@ export default function HealthResetPage() {
         <Card className="border-white/10 bg-white/[0.03] p-4 sm:p-6 text-white">
           <div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-black uppercase">Your 7-day journey</h2><p className="text-xs text-white/45">Choose a day to review its checklist.</p></div><CalendarDays className="h-5 w-5 text-primary"/></div>
           <div className="mt-4 grid grid-cols-7 gap-2">
-            {Array.from({length:7},(_,i)=>{const d=format(addDays(start!,i),"yyyy-MM-dd");const count=(logs[d]||[]).length;const future=i>Math.min(todayIndex,7);return <button key={i} disabled={future} onClick={()=>setSelectedDay(i)} className={`rounded-xl border p-2 sm:p-3 text-center transition ${activeDay===i?"border-primary bg-primary/15":"border-white/10 bg-black/20"} ${future?"opacity-30":""}`}><div className="text-[9px] uppercase text-white/45">Day</div><div className="text-lg font-black">{i+1}</div><div className="mt-1 text-[9px] text-primary">{count}/7</div></button>})}
+            {Array.from({length:7},(_,i)=>{const d=format(addDays(start!,i),"yyyy-MM-dd");const count=(logs[d]||[]).length;const future=i>Math.min(todayIndex,6);return <button key={i} disabled={future} onClick={()=>setSelectedDay(i)} className={`rounded-xl border p-2 sm:p-3 text-center transition ${activeDay===i?"border-primary bg-primary/15":"border-white/10 bg-black/20"} ${future?"opacity-30":""}`}><div className="text-[9px] uppercase text-white/45">Day</div><div className="text-lg font-black">{i+1}</div><div className="mt-1 text-[9px] text-primary">{count}/7</div></button>})}
           </div>
         </Card>
 
