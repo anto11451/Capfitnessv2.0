@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
 import { Flame, Droplets, Sun, Moon, Footprints, Salad, Dumbbell, Sparkles, CalendarDays, Trophy } from "lucide-react";
 import { format, addDays, differenceInCalendarDays, startOfDay, parseISO } from "date-fns";
+import { getHealthReset, saveHealthReset } from "@/lib/googleSheetsApi";
 
 type Item = { id: string; title: string; detail: string; icon: React.ElementType };
 const ITEMS: Item[] = [
@@ -29,18 +30,31 @@ export default function HealthResetPage() {
   const [logs, setLogs] = useState<Logs>({});
   const [ready, setReady] = useState(false);
   const [selectedDay, setSelectedDay] = useState(0);
+  const [syncStatus, setSyncStatus] = useState<"loading" | "synced" | "saving" | "offline">("loading");
 
   useEffect(() => {
     if (!storageKey) { setReady(true); return; }
+    let cached: { startDate?: string; logs?: Logs } = {};
     try {
       const raw = localStorage.getItem(storageKey);
-      if (raw) {
-        const saved = JSON.parse(raw);
-        setStartDate(saved.startDate || "");
-        setLogs(saved.logs || {});
-      }
+      if (raw) cached = JSON.parse(raw);
+      setStartDate(cached.startDate || "");
+      setLogs(cached.logs || {});
     } catch { /* ignore invalid local cache */ }
     setReady(true);
+    setSyncStatus("loading");
+    getHealthReset(String(userId)).then(remote => {
+      if (remote?.ok && remote.reset) {
+        setStartDate(remote.reset.start_date || "");
+        setLogs(remote.reset.logs || {});
+        localStorage.setItem(storageKey, JSON.stringify({ startDate: remote.reset.start_date || "", logs: remote.reset.logs || {} }));
+        setSyncStatus("synced");
+      } else if (remote?.ok) {
+        setSyncStatus("synced");
+      } else {
+        setSyncStatus("offline");
+      }
+    }).catch(() => setSyncStatus("offline"));
   }, [storageKey]);
 
   const activate = () => {
@@ -52,10 +66,16 @@ export default function HealthResetPage() {
   };
 
   useEffect(() => {
-    if (ready && storageKey && startDate) {
-      localStorage.setItem(storageKey, JSON.stringify({ startDate, logs }));
-    }
-  }, [logs, startDate, ready, storageKey]);
+    if (!ready || !storageKey || !startDate) return;
+    localStorage.setItem(storageKey, JSON.stringify({ startDate, logs }));
+    setSyncStatus("saving");
+    const timer = window.setTimeout(() => {
+      saveHealthReset(String(userId), startDate, logs).then(result => {
+        setSyncStatus(result?.ok ? "synced" : "offline");
+      }).catch(() => setSyncStatus("offline"));
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [logs, startDate, ready, storageKey, userId]);
 
   const start = startDate ? startOfDay(parseISO(startDate)) : null;
   const todayIndex = start ? differenceInCalendarDays(startOfDay(new Date()), start) : 0;
@@ -90,7 +110,7 @@ export default function HealthResetPage() {
           <h1 className="mt-3 text-3xl sm:text-5xl font-black uppercase tracking-tight text-white">7 days. <span className="text-primary">Better habits.</span></h1>
           <p className="mt-3 max-w-2xl text-sm sm:text-base text-white/65">A simple daily routine to build consistency around hydration, balanced meals, movement and sleep. No crash diets. No detox claims. Just repeatable habits.</p>
           {!startDate && <Button onClick={activate} className="mt-6 bg-primary text-black hover:bg-primary/90 font-black"><Flame className="mr-2 h-4 w-4"/> Start my 7-day reset</Button>}
-          {startDate && <div className="mt-6 flex flex-wrap gap-3 text-xs font-bold text-white/70"><span className="rounded-full border border-white/10 bg-black/20 px-3 py-2">STARTED {format(start!, "dd MMM yyyy")}</span><span className="rounded-full border border-white/10 bg-black/20 px-3 py-2">ACCESS WINDOW: 8 DAYS</span></div>}
+          {startDate && <div className="mt-6 flex flex-wrap gap-3 text-xs font-bold text-white/70"><span className="rounded-full border border-white/10 bg-black/20 px-3 py-2">STARTED {format(start!, "dd MMM yyyy")}</span><span className="rounded-full border border-white/10 bg-black/20 px-3 py-2">ACCESS WINDOW: 8 DAYS</span><span className="rounded-full border border-white/10 bg-black/20 px-3 py-2">SHEET SYNC: {syncStatus === "synced" ? "SYNCED" : syncStatus === "saving" || syncStatus === "loading" ? "SYNCING…" : "LOCAL ONLY"}</span></div>}
         </div>
       </header>
 
