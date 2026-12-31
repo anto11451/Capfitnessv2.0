@@ -447,3 +447,23 @@ export async function resetPassword(email: string, newPassword: string): Promise
     return { ok: false };
   }
 }
+
+
+// 7-Day Health Reset persistence
+export async function getHealthReset(userId: string): Promise<{ ok: boolean; reset?: { start_date: string; logs: Record<string, string[]> } | null } | null> {
+  try {
+    return await apiCall<{ ok: boolean; reset?: { start_date: string; logs: Record<string, string[]> } | null }>("getHealthReset", { user_id: userId });
+  } catch (error) {
+    console.error("Get health reset failed:", error);
+    return null;
+  }
+}
+
+export async function saveHealthReset(userId: string, startDate: string, logs: Record<string, string[]>) {
+  try {
+    return await apiCall<{ ok: boolean }>("saveHealthReset", { user_id: userId, start_date: startDate, logs });
+  } catch (error) {
+    console.error("Save health reset failed:", error);
+    return null;
+  }
+}
