@@ -19,6 +19,7 @@ import GuidePage from "@/pages/GuidePage";
 import StreakPage from "@/pages/StreakPage";
 import WorkoutPartnerPage from "@/pages/WorkoutPartnerPage";
 import PostureTrackingPage from "@/pages/PostureTrackingPage";
+import HealthResetPage from "@/pages/HealthResetPage";
 
 import Home from "@/pages/marketing/Home";
 import About from "@/pages/marketing/About";
@@ -115,6 +116,7 @@ function Router() {
           <Route path="/app/bodymap" component={BodyMapPage} />
           <Route path="/app/guide" component={GuidePage} />
           <Route path="/app/streak" component={StreakPage} />
+          <Route path="/app/health-reset" component={HealthResetPage} />
           <Route path="/app/workout-partner" component={WorkoutPartnerPage} />
           <Route path="/app/posture" component={PostureTrackingPage} />
         </>
