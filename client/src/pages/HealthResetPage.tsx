@@ -31,9 +31,10 @@ export default function HealthResetPage() {
   const [ready, setReady] = useState(false);
   const [selectedDay, setSelectedDay] = useState(0);
   const [syncStatus, setSyncStatus] = useState<"loading" | "synced" | "saving" | "offline">("loading");
+  const [remoteLoaded, setRemoteLoaded] = useState(false);
 
   useEffect(() => {
-    if (!storageKey) { setReady(true); return; }
+    if (!storageKey) { setReady(true); setRemoteLoaded(true); return; }
     let cached: { startDate?: string; logs?: Logs } = {};
     try {
       const raw = localStorage.getItem(storageKey);
@@ -54,7 +55,8 @@ export default function HealthResetPage() {
       } else {
         setSyncStatus("offline");
       }
-    }).catch(() => setSyncStatus("offline"));
+      setRemoteLoaded(true);
+    }).catch(() => { setSyncStatus("offline"); setRemoteLoaded(true); });
   }, [storageKey]);
 
   const activate = () => {
@@ -66,7 +68,7 @@ export default function HealthResetPage() {
   };
 
   useEffect(() => {
-    if (!ready || !storageKey || !startDate) return;
+    if (!ready || !remoteLoaded || !storageKey || !startDate) return;
     localStorage.setItem(storageKey, JSON.stringify({ startDate, logs }));
     setSyncStatus("saving");
     const timer = window.setTimeout(() => {
@@ -75,7 +77,7 @@ export default function HealthResetPage() {
       }).catch(() => setSyncStatus("offline"));
     }, 450);
     return () => window.clearTimeout(timer);
-  }, [logs, startDate, ready, storageKey, userId]);
+  }, [logs, startDate, ready, remoteLoaded, storageKey, userId]);
 
   const start = startDate ? startOfDay(parseISO(startDate)) : null;
   const todayIndex = start ? differenceInCalendarDays(startOfDay(new Date()), start) : 0;
