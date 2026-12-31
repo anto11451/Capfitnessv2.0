@@ -11,7 +11,7 @@ import {
   Menu, 
   HeartPulse,
   Zap,
-  Flame,
+  Flame,\n  Sparkles,
   Layout as SidebarIcon,
   LogOut
 } from 'lucide-react';
@@ -49,6 +49,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { href: "/app/nutrition", icon: Utensils, label: "Nutrition" },
     { href: "/app/progress", icon: TrendingUp, label: "Progress" },
     { href: "/app/streak", icon: Flame, label: "Streak" },
+    { href: "/app/health-reset", icon: Sparkles, label: "7-Day Reset" },
     { href: "/app/profile", icon: User, label: "Profile" },
   ];
 
