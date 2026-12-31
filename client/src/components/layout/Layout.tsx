@@ -11,7 +11,8 @@ import {
   Menu, 
   HeartPulse,
   Zap,
-  Flame,\n  Sparkles,
+  Flame,
+  Sparkles,
   Layout as SidebarIcon,
   LogOut
 } from 'lucide-react';
